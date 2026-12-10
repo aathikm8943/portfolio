@@ -1,112 +1,57 @@
-// File: src/App.tsx
-import React from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import HeroSection from "./components/HeroSection";
-import ExperienceSection from "./components/ExperienceSection";
-import ProjectsSection from "./components/ProjectsSection";
-import AboutSection from "./components/AboutSection";
-import ContactSection from "./components/ContactSection";
-import Loader from "./components/Loader";
-import AllProjects from "./components/AllProjects";
-import { FaEnvelope, FaTelegram, FaLinkedin } from "react-icons/fa";
+import { useEffect } from "react";
+import Contact from "./components/Contact";
+import Experience from "./components/Experience";
+import Expertise from "./components/Expertise";
+import Header from "./components/Header";
+import Hero from "./components/Hero";
+import Work from "./components/Work";
 
-const App: React.FC = () => {
-  const [loading, setLoading] = React.useState(true);
-
-  React.useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 2000);
-    return () => clearTimeout(timer);
+/** Fades elements marked `.reveal` in as they enter the viewport. */
+function useReveal() {
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) return;
+    // Content is visible by default; only hide it once we know we can reveal it.
+    document.documentElement.classList.add("js-reveal");
+    const els = [...document.querySelectorAll<HTMLElement>(".reveal")];
+    els
+      .filter((el) => el.getBoundingClientRect().top < window.innerHeight)
+      .forEach((el) => el.classList.add("is-visible"));
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-visible");
+            io.unobserve(e.target);
+          }
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.05 },
+    );
+    els.filter((el) => !el.classList.contains("is-visible")).forEach((el) => io.observe(el));
+    return () => io.disconnect();
   }, []);
+}
 
-  if (loading) return <Loader />;
+export default function App() {
+  useReveal();
 
   return (
-    <BrowserRouter>
-      <div className="bg-[#2C2F36] text-white font-mono relative">
-        {/* Left Sidebar */}
-        <div className="hidden sm:flex fixed top-0 left-0 h-full w-12 flex-col items-center gap-3 pt-10">
-          <span className="w-[2px] h-[70px] bg-white"></span>
-          <a href="mailto:aathi8924@gmail.com" target="_blank" rel="noopener noreferrer">
-            <FaEnvelope className="text-white w-5 h-5" />
-          </a>
-          <a href="https://t.me/aathiKM" target="_blank" rel="noopener noreferrer">
-            <FaTelegram className="text-white w-5 h-5" />
-          </a>
-          <a href="https://www.linkedin.com/in/aathi-kesava-moorthi-p-4088401a4/" target="_blank" rel="noopener noreferrer">
-            <FaLinkedin className="text-white w-5 h-5" />
-          </a>
-        </div>
-
-        <div className="px-4 sm:px-6 md:px-10 lg:px-[72px] ml-0 sm:ml-[72px]">
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <>
-                  <HeroSection />
-                  <ExperienceSection />
-                  <ProjectsSection />
-                  <AboutSection />
-                  <ContactSection />
-                </>
-              }
-            />
-            <Route path="/projects" element={<AllProjects />} />
-          </Routes>
-        </div>
-      </div>
-    </BrowserRouter>
+    <>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded focus:bg-ink focus:px-3 focus:py-2 focus:text-paper"
+      >
+        Skip to content
+      </a>
+      <Header />
+      <main id="main">
+        <Hero />
+        <Work />
+        <Experience />
+        <Expertise />
+      </main>
+      <Contact />
+    </>
   );
-};
-
-export default App;
-
-// import React from "react";
-// import HeroSection from "./components/HeroSection";
-// import ExperienceSection from "./components/ExperienceSection";
-// import ProjectsSection from "./components/ProjectsSection";
-// import AboutSection from "./components/AboutSection";
-// import ContactSection from "./components/ContactSection";
-// import Loader from "./components/Loader";
-// import { FaEnvelope, FaTelegram, FaLinkedin } from "react-icons/fa";
-
-// const App: React.FC = () => {
-//   const [loading, setLoading] = React.useState(true);
-
-//   React.useEffect(() => {
-//     const timer = setTimeout(() => setLoading(false), 2000);
-//     return () => clearTimeout(timer);
-//   }, []);
-
-//   if (loading) return <Loader />;
-
-//   return (
-//     <div className="bg-[#2C2F36] text-white font-mono relative">
-//       <div className="mx-[72px]">
-//       {/* Left Sidebar */}
-//       <div className="fixed top-0 left-0 h-full w-12 flex flex-col items-center gap-2 pt-10 ml-8">
-//         <span className="w-[2px] h-[70px] bg-white "></span>
-//         <a href="mailto:aathi8924@gmail.com" target="_blank" rel="noopener noreferrer">
-//           <FaEnvelope className="text-white w-5 h-5" />
-//         </a>
-//         <a href="https://t.me/aathiKM" target="_blank" rel="noopener noreferrer">
-//           <FaTelegram className="text-white w-5 h-5" />
-//         </a>
-//         <a href="https://www.linkedin.com/in/aathi-kesava-moorthi-p-4088401a4/" target="_blank" rel="noopener noreferrer">
-//           <FaLinkedin className="text-white w-5 h-5" />
-//         </a>
-//       </div>
-
-//       <div className="ml-[72px]">
-//         <HeroSection />
-//         <ExperienceSection />
-//         <ProjectsSection />
-//         <AboutSection />
-//         <ContactSection />
-//       </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default App;
+}
